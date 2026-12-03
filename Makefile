@@ -4,7 +4,7 @@ RESULT = camlgpc
 
 LIBINSTALL_FILES = camlgpc.cma libcamlgpc_stubs.a clip.mli clip.cmi clip.cmt clip.cmti dllcamlgpc_stubs.*
 
-CFLAGS = -o2
+CFLAGS = -O2
 OCAMLFLAGS = -bin-annot
 OCAMLNCFLAGS = -g
 OCAMLBCFLAGS = -g

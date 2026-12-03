@@ -1,8 +1,6 @@
-(* \chaptertitle{Clip}{Generic polygon clipping} *)
-
 (* An interface to Alan Murta's General Polygon Clipping Library. *)
 
-(* \intf Clip operations. *)
+(* Clip operations. *)
 type gpc_clipop = Difference | Intersection | ExclusiveOR | Union
 
 (* A vertex. *)
@@ -11,14 +9,14 @@ type gpc_vertex = {x : float; y : float}
 (* A contour is a pair of the number of vertices and an array of those vertices. *)
 type gpc_contour = int * gpc_vertex array
 
-(* \intfless Number of contours, array of hole/not hole, array of countours, 0 = not a
+(* Number of contours, array of hole/not hole, array of countours, 0 = not a
 hole, 1 = a hole. *)
 type gpc_polygon = int * int array * gpc_contour array
 
 (* A pointer to a polygon internal to the GPC library *)
 type gpc_pointer
 
-(* Functions from \texttt{gpcml.c} *)
+(* Functions from gpcml.c *)
 external gpcml_buildpolygon : gpc_polygon -> gpc_pointer =
   "gpcml_buildpolygon"
 
@@ -31,7 +29,7 @@ external gpcml_printnativepolygon : gpc_pointer -> unit =
 external gpcml_clip : gpc_pointer -> gpc_pointer -> int -> gpc_pointer =
   "gpcml_clip"
 
-(* \intf The null GPC polygon *)
+(* The null GPC polygon *)
 let nullpoly = 0, [||], [||]
 
 (* Print a vertex. *)
@@ -43,35 +41,27 @@ let printcontour hole (num_vertices, vertices) =
   Printf.printf "  Contour with %i vertices and hole %i\n" num_vertices hole;
   Array.iter printvertex vertices
 
-(* \intf Print a polygon. *)
+(* Iterate over two arrays of equal length. *)
 let array_iter2 f a b =
   if Array.length a = Array.length b then
-    if Array.length a = 0 then () else
-      for x = 0 to (Array.length a) - 1 do
-        f (Array.get a x) (Array.get b x)
-      done
+    for x = 0 to Array.length a - 1 do
+      f a.(x) b.(x)
+    done
   else
-    raise (Invalid_argument "Utility.array_iter2")
+    raise (Invalid_argument "Clip.array_iter2")
 
-let array_iter2 f a b =
-  if Array.length a = Array.length b then
-    if Array.length a = 0 then () else
-      for x = 0 to (Array.length a) - 1 do
-        f (Array.get a x) (Array.get b x)
-      done
-  else
-    raise (Invalid_argument "Utility.array_iter2")
+(* Print a polygon. *)
 let gpcml_printpolygon (num_contours, holes, contours) =
   Printf.printf "Contours: %i\n" num_contours;
   array_iter2 printcontour holes contours
 
-(* \intf Make a GPC polygon to represent a rectangle. *)
+(* Make a GPC polygon to represent a rectangle. *)
 let gpc_polygon_of_box xmin xmax ymin ymax =
   (1, [|0|], [|(4, [|
     {x = xmin; y = ymin}; {x = xmax; y = ymin};
     {x = xmax; y = ymax}; {x = xmin; y = ymax}|])|])
 
-(* \intf Clip two polygons against one another using operation \emph{op} *)
+(* Clip two polygons against one another using operation op *)
 let gpcml_clippolygon op a b =
   let a' = gpcml_buildpolygon a
   and b' = gpcml_buildpolygon b
@@ -84,7 +74,7 @@ let gpcml_clippolygon op a b =
   in
     gpcml_getpolygon (gpcml_clip a' b' clip_op)
 
-(* \intf Build a gpc polygon from an array of hole / not hole and array of gpc_vertex arrays *)
+(* Build a gpc polygon from an array of hole / not hole and array of gpc_vertex arrays *)
 let make_gpcpolygon holes vertex_arrays =
   if Array.length holes <> Array.length vertex_arrays then
     raise (Failure "make_gpcpolygon: unequal length inputs")
